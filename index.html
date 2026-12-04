@@ -423,7 +423,9 @@ var I18=null;
     var u=UNIT[LANG]||{};
     function one(x){var y=x.replace(MAN,function(_,n){var v=Math.round(parseFloat(n)*10000);return (MAN_T[LANG]||function(v){return v})(v,n)}).replace(REL,function(_,n,w){return (REL_T[LANG]||{})[w].replace('$',n)}).replace(RX,function(m){return MAP.get(m)}).replace(NUM,function(_,n,w){return n+(u[w]!=null?u[w]:w)});return y}
     var whole=one(t);if(!HG.test(whole))return whole;
-    return t.split(SEP).map(function(seg,i){if(i%2)return seg;var k2=seg.trim();if(!k2)return seg;var x2=MAP.get(k2);if(x2!=null)return seg.replace(k2,x2);var y2=one(seg);return HG.test(y2)?seg:y2}).join('')}
+    return part(t,0);
+    function part(s,l){var k3=s.trim();if(!k3||!HG.test(k3))return s;var x3=MAP.get(k3);if(x3!=null)return s.replace(k3,x3);var y3=one(s);if(!HG.test(y3))return y3;if(l>=SEPS.length)return s;var ps=s.split(SEPS[l]);if(ps.length<2)return part(s,l+1);return ps.map(function(q,i){return i%2?q:part(q,l+1)}).join('')}}
+  var SEPS=[/(\s+[·—]\s+|\s*[›|]\s*)/,/(\s+\(|\)(?=\s*$))/,/(,\s+|\s*[~\/]\s*)/,/(\s*·\s*)/];
   var MAN=/(\d+(?:\.\d+)?)\s?만\s?년\s?전(?![가-힣])/g;
   var MAN_T={en:function(v){return v.toLocaleString('en-US')+' yrs ago'},ja:function(v,n){return n+'万年前'},zh:function(v,n){return n+'万年前'},fr:function(v){return 'il y a '+v.toLocaleString('fr-FR')+' ans'}};
   var SEP=/(\s*[·—›|~\/]\s*|,\s+)/,REL=/(\d[\d,]*)\s?년\s?(전|뒤|후)(?![가-힣])/g;
@@ -531,7 +533,7 @@ function drawCN(y){const box=document.getElementById('cnb');if(!box)return;
   else h+='<p class="cnh">연표·목록·검색에서 항목을 고르면 그 항목의 교과 단원과 요점이 여기에 나옵니다.</p>';
   if(!us.length)h+=`<p class="cnh">${LVN[CNLV]} 과정에서 이 시기를 다루는 단원이 없습니다.</p>`;
   for(const u of us){const near=u.items.filter(o=>vis.includes(o.ln));
-    h+=`<details${us.length===1?' open':''}><summary>${esc(u.s)} › ${esc(u.t)}<small>${near.length}개 항목</small></summary><p class="ov">${esc(u.ov)}</p><ul class="qq">${u.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><ul class="ul">${near.map(o=>`<li data-ck="${esc(o.k)}" class="${Math.abs(o.y-y)<=(o.e?Math.max(0,o.e-o.y):0)+5?'now':''}"><span>${esc(fy(o.y))}</span>${o.dyn?'▬ ':''}${esc(o.t)}</li>`).join('')}</ul></details>`}
+    h+=`<details${us.length===1?' open':''}><summary>${esc(u.s)} › ${esc(u.t)}<small>${near.length}개 항목</small></summary><p class="ov">${esc(u.ov)}</p><ul class="qq">${u.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul><ul class="ul">${near.map(o=>`<li data-ck="${esc(o.k)}" class="${Math.abs(o.y-y)<=(o.e?Math.max(0,o.e-o.y):0)+5?'now':''}"><span>${esc(fy(o.y))}</span>${o.dyn?'▬ ':''}<span>${esc(o.t)}</span></li>`).join('')}</ul></details>`}
   h+=`<p class="cnh" style="margin-top:10px;font-size:12px">${esc(NOTES.note)}</p>`;
   box.innerHTML=h}
 document.addEventListener('click',e=>{const b=e.target.closest('#cnLv [data-cl]');if(b){CNLV=b.dataset.cl;try{localStorage.setItem('wtl-cnlv',CNLV)}catch(_){}drawCnLv();cnKey='';drawCN(pinY);return}
@@ -562,7 +564,7 @@ function render(){
     const rh=pps<1.2?11:24;h+=`<div class="row" style="--L:${L}px;--c:var(--mute)"><div class="lab">시대 흐름</div><div class="trk" style="width:${W}px;height:${pr*rh+8}px">${preBg}${gl}${ps.map(p=>{const w=X(p.e)-X(p.s);return `<div class="bar flow${rh<20?' thin':''}${dim(p)}" data-p="${esc(p.t)}" style="left:${X(p.s)}px;top:${4+p.r*rh}px;width:${w}px;--c:${LC[p.ln]}" title="${esc(p.t+' ('+fr(p.s,p.e)+') · '+LN[p.ln])}">${rh>20&&w>p.t.length*12+8?esc(p.t):''}</div>`}).join('')}</div></div>`;
   }
   if(!hide.has('lore')&&anyLane()){
-    const ls=stack(LORE.filter(o=>!hide.has(o.ln)&&!lColOff.has(o.col)&&!lKindOff.has(o.kind)).map(o=>({s:o.y,ln:o.ln,t:o.t,kind:o.kind})),it=>it.t.length*12+20,4);
+    const ls=stack(LORE.filter(o=>!hide.has(o.ln)&&!lColOff.has(o.col)&&!lKindOff.has(o.kind)).map(o=>({s:o.y,ln:o.ln,t:o.t,kind:o.kind})),it=>LANG==='ko'?it.t.length*12+20:trS(it.t).length*(LANG==='ja'||LANG==='zh'?12:6.6)+20,4);
     const lr=Math.max(1,...ls.map(i=>i.r+1));
     h+=`<div class="row lorer" style="--L:${L}px;--c:var(--lore)"><div class="lab">야사·전설</div><div class="trk" style="width:${W}px;height:${lr*21+8}px">${preBg}${gl}${ls.map(o=>`<div class="lm${o.dot?' dot':''} k-${o.kind}" style="left:${X(o.s)}px;top:${4+o.r*21}px;--c:${LC[o.ln]}" data-ly="${o.s}" data-lt="${esc(o.t)}" title="${esc(fy(o.s)+' · '+o.t+' ('+LKN[o.kind]+')')}">${o.dot?'':esc(o.t)}</div>`).join('')}</div></div>`;
   }
@@ -605,7 +607,7 @@ function loreHTML(y,w){
   const rows=LORE.filter(o=>o.y>=y-w&&o.y<=y+w&&!hide.has(o.ln)&&!lColOff.has(o.col)&&!lKindOff.has(o.kind));
   let nd=Infinity;rows.forEach(o=>nd=Math.min(nd,Math.abs(o.y-y)));
   {const pt=PT[LANG];$('#lsS').textContent=pt?pt.cnt(fy(y),w.toLocaleString(pt.loc),rows.length):`${fy(y)} ±${w.toLocaleString('ko-KR')}년 · ${rows.length}건`}
-  return rows.length?rows.map(o=>{const dd=o.y-y;return `<li class="it lo${Math.abs(dd)===nd?' near':''}${hitL===o.t?' hit':''}" data-y="${o.y}" data-lt="${esc(o.t)}" tabindex="0"><div class="y">${esc(fy(o.y))}<small>${dd===0?'기준 연도':(dd>0?dd.toLocaleString('ko-KR')+'년 뒤':(-dd).toLocaleString('ko-KR')+'년 전')}</small></div><div><div class="tags"><span class="tag r" style="--t:${LC[o.ln]}">${esc(LN[o.ln])}</span><span class="tag lk k-${o.kind}">${esc(LKN[o.kind])}</span><span class="lcb">${esc(LCN[o.col])}</span><span class="rel" data-r="${esc(o.rel)}" title="${esc(LREL[o.rel]||'')}">${esc(o.rel)}</span></div><h4>${esc(o.t)}</h4><p>${esc(o.d)}</p><p class="src">출전 · ${esc(o.src)}</p></div></li>`}).join('')
+  return rows.length?rows.map(o=>{const dd=o.y-y;return `<li class="it lo${Math.abs(dd)===nd?' near':''}${hitL===o.t?' hit':''}" data-y="${o.y}" data-lt="${esc(o.t)}" tabindex="0"><div class="y">${esc(fy(o.y))}<small>${dd===0?'기준 연도':(dd>0?dd.toLocaleString('ko-KR')+'년 뒤':(-dd).toLocaleString('ko-KR')+'년 전')}</small></div><div><div class="tags"><span class="tag r" style="--t:${LC[o.ln]}">${esc(LN[o.ln])}</span><span class="tag lk k-${o.kind}">${esc(LKN[o.kind])}</span><span class="lcb">${esc(LCN[o.col])}</span><span class="rel" data-r="${esc(o.rel)}" title="${esc(LREL[o.rel]||'')}">${esc(o.rel)}</span></div><h4>${esc(o.t)}</h4><p>${esc(o.d)}</p><p class="src"><span>출전</span> · <span>${esc(o.src)}</span></p></div></li>`}).join('')
    :`<li class="empty">이 범위에 야사가 없습니다.${w<WS[WS.length-1]?'<button class="btn" data-wider="3">범위 넓히기</button>':''}</li>`;
 }
 const PT={en:{loc:'en-US',lived:(y,n)=>`${n} people alive in ${y}`,livedW:(y,w,n)=>`${n} people alive within ±${w} years of ${y}`,age:(a,u)=>`${u?'c. ':''}age ${a}`,born:n=>`born in ${n} yrs`,died:n=>`died ${n} yrs ago`,res:n=>`${n} results`,resIn:(n,c,m)=>`${n} results, ${m} in ${c}`,cnt:(y,w,n)=>`${y} ±${w} yrs · ${n}`},
@@ -657,7 +659,7 @@ const curCount=()=>new Set(ACT.flatMap(id=>Object.keys(CURD[id].T))).size;
 function refreshAll(){lastKey='';const sl=wrap.scrollLeft;render();wrap.scrollLeft=sl;show(pinY);renderEv(pinY)}
 async function boot(){
   try{
-    if(LANG!=='ko'){try{setI18(await loadData('data/i18n/'+LANG+'.js','i18n:'+LANG));for(const k in LV)LV[k]=I18.ui[LV[k]]||LV[k];addI18(await loadData('data/i18n/ev.'+LANG+'.js','i18nev:'+LANG))}catch(e){console.warn('언어 파일 없음',e)}}
+    if(LANG!=='ko'){try{setI18(await loadData('data/i18n/'+LANG+'.js','i18n:'+LANG));for(const k in LV)LV[k]=I18.ui[LV[k]]||LV[k];addI18(await loadData('data/i18n/ev.'+LANG+'.js','i18nev:'+LANG));addI18(await loadData('data/i18n/lo.'+LANG+'.js','i18nlo:'+LANG))}catch(e){console.warn('언어 파일 없음',e)}}
     grid.innerHTML='<p class="loading">연표 데이터를 불러오는 중…</p>';
     const [lanes,events,ci]=await Promise.all([loadData('data/lanes.js','lanes'),loadData('data/events.js','events'),loadData('data/curricula/index.js','curricula')]);
     LANES=lanes;EVENTS=events;CURS=ci.curricula;
@@ -673,6 +675,7 @@ async function boot(){
     let cid='KR';try{cid=localStorage.getItem('wtl-cur')||'KR'}catch(_){}
     await loadCur(cid);
     try{NOTES=await loadData('data/curricula/notes/kr.js','notes:KR');prepNotes()}catch(e){console.warn('교과 설명 데이터 없음',e)}
+    if(LANG!=='ko'&&NOTES){try{addI18(await loadData('data/i18n/no.'+LANG+'.js','i18nno:'+LANG))}catch(e){console.warn('교과 노트 번역 없음',e)}}
   }catch(err){grid.innerHTML=`<p class="loading">데이터를 불러오지 못했습니다: ${esc(err.message)}<br>압축을 푼 폴더 구조(index.html, data/…)가 그대로인지 확인해 주세요.</p>`;return}
   // 지역·흐름 칩
   $('#chips').insertAdjacentHTML('afterbegin',allBox('chips')+LANES.map(l=>`<button class="chip${hide.has(l.id)?' off':''}" data-l="${l.id}" style="--c:${l.c}" aria-pressed="${!hide.has(l.id)}"><i></i>${esc(l.n)}</button>`).join('')+`<button class="chip flowc${hide.has('flow')?' off':''}" data-l="flow" style="--c:var(--mute)" aria-pressed="${!hide.has('flow')}"><i></i>시대 흐름</button><button class="chip lorec${hide.has('lore')?' off':''}" data-l="lore" style="--c:var(--lore)" aria-pressed="${!hide.has('lore')}"><i></i>야사</button><button class="chip rulc${hide.has('rul')?' off':''}" data-l="rul" style="--c:var(--ink)" aria-pressed="${!hide.has('rul')}" title="연표를 확대하면 지역 줄 아래에 군주 막대가 나타납니다"><i></i>군주</button>`);
@@ -685,7 +688,7 @@ async function boot(){
   $('#tys').innerHTML=allBox('tys')+Object.entries(TY).map(([k,c])=>`<button class="tchip" data-t="${k}" style="--t:${c}" aria-pressed="true"><i></i>${k}</button>`).join('');
   segs('#winsL',winL);drawWinP();
   $('#pfs').innerHTML=allBox('pfs')+Object.entries(PF).map(([k,c])=>`<button class="tchip" data-pf="${k}" style="--t:${c}" aria-pressed="true"><i></i>${k}</button>`).join('');
-  $('#lcols').innerHTML=allBox('lcols')+LCOLS.map(c=>`<button class="tchip lc" data-lc="${esc(c.id)}" aria-pressed="true" title="${esc(c.name)} ${c.count}건">${esc(c.name.replace(/ .*/,''))}</button>`).join('');
+  $('#lcols').innerHTML=allBox('lcols')+LCOLS.map(c=>`<button class="tchip lc" data-lc="${esc(c.id)}" aria-pressed="true" title="${esc(c.name)} · ${c.count}건">${esc(c.name.replace(/ .*/,''))}</button>`).join('');
   $('#lkinds').innerHTML=allBox('lkinds')+LKINDS.map(k=>`<button class="tchip lk2 k-${esc(k.id)}" data-lk="${esc(k.id)}" aria-pressed="true" title="${esc(k.desc)}"><i></i>${esc(k.name)}</button>`).join('');
   buildIdx();syncAll();
   preset(-3200,2030);setPin(-108);
@@ -694,7 +697,7 @@ async function boot(){
 function drawCurF(){
   const lv=ACT.length?LV:{};
   $('#curF').innerHTML=[['all','전체'],['cur','교과만'],...Object.entries(lv).map(([k,v])=>[k,v])].map(([k,v])=>`<button class="btn${curF===k?' on':''}" data-cf="${k}"${!ACT.length&&k!=='all'?' disabled':''}>${v}</button>`).join('');
-  $('#curBasis').textContent=ACT.map(id=>CURD[id].name+': '+CURD[id].basis).join(' / ');$('#curNote').textContent=ACT.length?CURD[ACT[0]].note:'';
+  $('#curBasis').textContent=ACT.map(id=>trS(CURD[id].name)+': '+trS(CURD[id].basis)).join(' / ');$('#curNote').textContent=ACT.length?trS(CURD[ACT[0]].note):'';
 }
 $('#curSel').addEventListener('change',async e=>{const v=e.target.value;try{localStorage.setItem('wtl-cur',v)}catch(_){}await loadCur(v);if(!ACT.length)curF='all';drawCurF();buildIdx();refreshAll();$('#stat').textContent=$('#stat').textContent.replace(/ · 교과 표시 \d+$/,'')+(ACT.length?` · 교과 표시 ${curCount()}`:'')});
 $('#curF').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b||b.disabled)return;curF=b.dataset.cf;try{localStorage.setItem('wtl-curf',curF)}catch(_){}drawCurF();refreshAll();if(qIn.value.trim())search(qIn.value)});
