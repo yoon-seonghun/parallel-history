@@ -429,6 +429,7 @@ var I18=null;
   var SEP=/(\s*[·—›|~\/]\s*|,\s+)/,REL=/(\d[\d,]*)\s?년\s?(전|뒤|후)(?![가-힣])/g;
   var REL_T={en:{전:'$ yrs before',뒤:'$ yrs after',후:'$ yrs after'},ja:{전:'$年前',뒤:'$年後',후:'$年後'},zh:{전:'$年前',뒤:'$年后',후:'$年后'},fr:{전:'$ ans avant',뒤:'$ ans après',후:'$ ans après'}};
   window.trS=tr;
+  window.addI18=function(o){if(!MAP)return;for(var k in o)if(!MAP.has(k))MAP.set(k,o[k]);walk(document.documentElement)};
   var AT=['title','placeholder','aria-label','data-tip'];
   function tn(n){var p=n.parentNode;if(p&&(p.nodeName==='SCRIPT'||p.nodeName==='STYLE'))return;var v=n.nodeValue,w=tr(v);if(w!==v)n.nodeValue=w}
   function te(e){if(e.nodeName==='SCRIPT'||e.nodeName==='STYLE')return;for(var a of AT){var v=e.getAttribute&&e.getAttribute(a);if(v&&HG.test(v)){var w=tr(v);if(w!==v)e.setAttribute(a,w)}}
@@ -651,7 +652,7 @@ const curCount=()=>new Set(ACT.flatMap(id=>Object.keys(CURD[id].T))).size;
 function refreshAll(){lastKey='';const sl=wrap.scrollLeft;render();wrap.scrollLeft=sl;show(pinY);renderEv(pinY)}
 async function boot(){
   try{
-    if(LANG!=='ko'){try{setI18(await loadData('data/i18n/'+LANG+'.js','i18n:'+LANG));for(const k in LV)LV[k]=I18.ui[LV[k]]||LV[k]}catch(e){console.warn('언어 파일 없음',e)}}
+    if(LANG!=='ko'){try{setI18(await loadData('data/i18n/'+LANG+'.js','i18n:'+LANG));for(const k in LV)LV[k]=I18.ui[LV[k]]||LV[k];addI18(await loadData('data/i18n/ev.'+LANG+'.js','i18nev:'+LANG))}catch(e){console.warn('언어 파일 없음',e)}}
     grid.innerHTML='<p class="loading">연표 데이터를 불러오는 중…</p>';
     const [lanes,events,ci]=await Promise.all([loadData('data/lanes.js','lanes'),loadData('data/events.js','events'),loadData('data/curricula/index.js','curricula')]);
     LANES=lanes;EVENTS=events;CURS=ci.curricula;
