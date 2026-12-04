@@ -1,0 +1,33 @@
+나란히 흐르는 역사 — 온 누리 옛이야기
+1.0판 · 작성 2026년 12월 3일
+
+저작권자: 윤성훈 (AINDARK)
+© 2026 윤성훈 (AINDARK)
+
+라이선스
+이 저작물은 크리에이티브 커먼즈 저작자표시-비영리-변경금지 4.0 국제 라이선스
+(CC BY-NC-ND 4.0)에 따라 이용할 수 있습니다.
+https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ko
+법률 원문: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.ko
+
+요약
+- 저작자표시: 원작자 "윤성훈 (AINDARK)"와 출처를 표시해야 합니다.
+- 비영리: 영리 목적으로 이용할 수 없습니다.
+- 변경금지: 내용을 바꾸거나 이를 바탕으로 만든 2차 저작물을 배포할 수 없습니다.
+요약은 이해를 돕기 위한 것이며, 효력은 위 법률 원문을 따릅니다.
+
+적용 범위
+- index.html, data/ 폴더(아래 "다른 저작물" 제외), README.md
+
+다른 저작물 (각 라이선스를 따르며 위 CC BY-NC-ND 조건은 적용되지 않음)
+- data/borders.js — 시대별 국경
+  원자료: Cliopatria v0.2.2, Seshat Global History Databank
+  https://github.com/Seshat-Global-History-Databank/cliopatria
+  라이선스: Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+  변경 사항: 국경선 단순화(약 0.12°)와 0.05° 격자 양자화, 작은 섬 제외,
+  관계(RELATION) 항목 제외, 한글 이름과 연표 지역 연결 정보 추가.
+  원자료 측 안내: 이 지도는 과거 정치체 영역에 대한 하나의 해석이며,
+  국경·이름·존속 기간에는 학설에 따른 차이가 있을 수 있습니다.
+- data/world.js — 현재 국경 지도: world-atlas (ISC 라이선스), 원자료 Natural Earth (퍼블릭 도메인)
+- lib/geo.js — d3-geo, topojson-client (ISC 라이선스)
