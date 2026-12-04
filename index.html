@@ -53,7 +53,7 @@ h1{font-size:20px;line-height:1.15;margin:0}
 <header class="top">
   <div>
     <h1>나란히 흐르는 역사 <span class="h1s">온 누리 옛이야기</span></h1>
-    <p class="sub"><span class="ver" title="작성일·판">작성 2026. 12. 3. · 1.0판</span> · <span class="cpr" title="CC BY-NC-ND 4.0 — 저작자표시·비영리·변경금지">© 윤성훈 (AINDARK) · CC BY-NC-ND 4.0</span> · <a class="src" id="srcLink" href="#" target="_blank" rel="noopener" hidden>소스(GitHub)</a> · 구석기부터 현대까지 11개 지역 비교 연표 · 한·일·중·미 교과 표시 · 야사</p>
+    <p class="sub"><span class="ver" title="작성일·판">작성 2026. 12. 3. · 1.0판</span> · <span class="cpr" title="CC BY-NC-ND 4.0 — 저작자표시·비영리·변경금지">© 윤성훈 (AINDARK) · CC BY-NC-ND 4.0</span> · <a class="src" id="srcLink" href="#" target="_blank" rel="noopener" hidden>소스(GitHub)</a> <a class="src" id="siteLink" href="#" target="_blank" rel="noopener" hidden>웹에서 보기</a> · 구석기부터 현대까지 11개 지역 비교 연표 · 한·일·중·미 교과 표시 · 야사</p>
   </div>
   <div class="srch" role="search">
     <input id="q" type="search" placeholder="통합검색 — 왕조·사건·인물·연도 (/ 또는 Ctrl+K)" autocomplete="off" aria-label="통합검색" aria-controls="res">
@@ -454,7 +454,9 @@ document.getElementById('dockL').append(tpl.cloneNode(true));
 <script>
 // 소스 공개 주소 (GitHub)
 const SRC_URL='https://github.com/yoon-seonghun/parallel-history';
+const SITE_URL='https://parallel-history.aindark0.workers.dev';
 {const a=document.getElementById('srcLink');if(a&&SRC_URL){a.href=SRC_URL;a.hidden=false}}
+{const a=document.getElementById('siteLink');if(a&&SITE_URL&&location.origin!==new URL(SITE_URL).origin){a.href=SITE_URL;a.hidden=false}}
 </script>
 
 <script>

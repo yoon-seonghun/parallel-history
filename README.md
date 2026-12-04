@@ -2,6 +2,8 @@
 
 한국·중국·일본·북방·인도·동남아·서아시아·이집트와 아프리카·그리스와 로마·유럽·아메리카, 11개 지역의 역사를 **한 시간축 위에 나란히** 놓고 보는 비교 연표입니다.
 
+**웹에서 보기: https://parallel-history.aindark0.workers.dev**
+
 > *Parallel History* — an interactive comparative world-history timeline (Korean first; English, Japanese, Chinese and French in progress).
 
 ## 주요 기능
