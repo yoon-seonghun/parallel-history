@@ -127,6 +127,7 @@ body.dnd .drops{display:block}
   </div>
   <div class="split" data-s="R" title="폭 조절"></div>
   <aside class="dock" id="dockR" data-side="R" aria-label="우측 도킹"></aside>
+  <div class="mgrip" id="mGrip" role="separator" aria-orientation="horizontal" aria-label="패널 높이 조절" tabindex="0"><i></i><button class="mcol" id="mCol" aria-label="패널 접기/펼치기" aria-expanded="true">▾</button></div>
   <div class="mbody" id="mBody"></div>
 </main>
 <div class="floats" id="dockF" aria-label="분리된 창"></div>
@@ -371,7 +372,7 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit;border-
 }
 </style>
 <style>
-.mbody,.mnav,#mFlt,.mfb,.det .mob{display:none}
+.mbody,.mnav,#mFlt,.mfb,.det .mob,.mgrip{display:none}
 @media(max-width:700px){
  body{height:100vh;height:100dvh;overflow:hidden}
  .top{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px 6px}
@@ -388,8 +389,17 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit;border-
  .top~.chips{display:none}
  .app{flex:1;min-height:0;flex-direction:column}
  .center{display:contents}
- .wrap{flex:none;height:38dvh;order:-1;border-bottom:1px solid var(--line);transition:height .2s}
- body.m-map .wrap{height:22dvh}
+ .wrap{flex:none;height:var(--mH,38dvh);order:-1;transition:height .2s}
+ body.m-map:not(.m-sized) .wrap{height:22dvh}
+ body.m-drag .wrap{transition:none}
+ .mgrip{display:flex;align-items:center;justify-content:center;position:relative;flex:none;height:22px;background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);touch-action:none;cursor:ns-resize;user-select:none}
+ .mgrip i{width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.55}
+ body.m-drag .mgrip i{background:var(--acc);opacity:1}
+ .mcol{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:22px;border:0;background:none;color:var(--mute);font-size:15px;line-height:1;cursor:pointer}
+ body.m-col .wrap{flex:1 1 auto;height:auto}
+ body.m-col .mbody{flex:none}
+ body.m-col .mbody .pnl.m-on .pb{display:none}
+ body.m-col .mbody .ph{cursor:pointer}
  .mbody .mnote{font-size:10.5px}
  #dockL,#dockR,#dockB,.split,.drops,.floats{display:none!important}
  .mbody{display:flex;flex:1;min-height:0;flex-direction:column}
@@ -865,8 +875,32 @@ const MQ=matchMedia('(max-width:700px)');
 const MT=[['p-now','국가'],['p-ev','사건'],['p-map','지도'],['p-pp','인물'],['p-ls','야사'],['p-cn','교과'],['p-dt','상세']];
 let mTab='p-ev';try{mTab=localStorage.getItem('wtl-mtab')||mTab}catch(_){}
 $('#mtabs').innerHTML=MT.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
-$('#mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mTab=b.dataset.t;try{localStorage.setItem('wtl-mtab',mTab)}catch(_){}applyLayout()});
+$('#mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t===mTab||document.body.classList.contains('m-col')){if(b.dataset.t===mTab){mCol(!document.body.classList.contains('m-col'));return}mCol(false)}mTab=b.dataset.t;try{localStorage.setItem('wtl-mtab',mTab)}catch(_){}applyLayout()});
 MQ.addEventListener('change',()=>applyLayout());
+// 모바일: 연표/패널 경계선을 끌어 높이 조절, ▾로 패널 접기
+function mCol(on){document.body.classList.toggle('m-col',on);$('#mCol').textContent=on?'▴':'▾';$('#mCol').setAttribute('aria-expanded',!on);try{localStorage.setItem('wtl-mcol',on?'1':'')}catch(_){}}
+function mSetH(h){if(h==null){document.body.style.removeProperty('--mH');document.body.classList.remove('m-sized')}else{document.body.style.setProperty('--mH',h+'px');document.body.classList.add('m-sized')}}
+{let h0=null;try{h0=localStorage.getItem('wtl-mh');if(localStorage.getItem('wtl-mcol'))mCol(true)}catch(_){}
+ if(h0&&+h0>0)mSetH(+h0);
+ const g=$('#mGrip');let st=null;
+ const room=()=>$('#app').getBoundingClientRect().height-22;
+ g.addEventListener('pointerdown',e=>{if(e.target.closest('#mCol'))return;e.preventDefault();g.setPointerCapture(e.pointerId);
+   const col=document.body.classList.contains('m-col');st={y:e.clientY,h:wrap.getBoundingClientRect().height,col,moved:false};document.body.classList.add('m-drag')});
+ g.addEventListener('pointermove',e=>{if(!st)return;const dy=e.clientY-st.y;if(!st.moved&&Math.abs(dy)<4)return;
+   if(!st.moved){st.moved=true;if(st.col){mCol(false)}}
+   const R=room(),h=Math.max(60,Math.min(R-40,st.h+dy));mSetH(Math.round(h))});
+ const end=()=>{if(!st)return;document.body.classList.remove('m-drag');
+   if(st.moved){const R=room(),h=wrap.getBoundingClientRect().height;
+     if(h>R-90){mCol(true);mSetH(st.col?null:Math.round(st.h))}
+     try{localStorage.setItem('wtl-mh',document.body.style.getPropertyValue('--mH').replace('px','')||'')}catch(_){}}
+   else mCol(!document.body.classList.contains('m-col'));
+   st=null};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('dblclick',()=>{mSetH(null);mCol(false);try{localStorage.removeItem('wtl-mh')}catch(_){}});
+ g.addEventListener('keydown',e=>{const k=e.key;if(k!=='ArrowUp'&&k!=='ArrowDown')return;e.preventDefault();mCol(false);mSetH(Math.max(60,Math.min(room()-40,wrap.getBoundingClientRect().height+(k==='ArrowUp'?-30:30))))});
+ $('#mCol').addEventListener('click',()=>mCol(!document.body.classList.contains('m-col')));
+ $('#mBody').addEventListener('click',e=>{if(document.body.classList.contains('m-col')&&e.target.closest('.ph')&&!e.target.closest('.mfb'))mCol(false)});
+}
 {let raf=0;const r=$('#mRng');r.addEventListener('input',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{hitT=null;hitL=null;setPin(+r.value);center(pinY)})});
  const step=d=>{const base=pinY<LIN0?1000:10;hitT=null;setPin(pinY+d*base);center(pinY)};$('#mPrev').addEventListener('click',()=>step(-1));$('#mNext').addEventListener('click',()=>step(1))}
 function sideOf(id){return SIDES.find(s=>LY[s].includes(id))}
