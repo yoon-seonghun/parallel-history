@@ -8,7 +8,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c92a2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나란히 역사">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>나란히 흐르는 역사 — 온 누리 옛이야기</title>
 <meta name="description" content="나란히 흐르는 역사 — 온 누리 옛이야기. 구석기부터 현대까지 11개 지역 비교 연표. 작성 2026-12-03, 1.0판">
 <meta name="created" content="2026-12-03">
@@ -70,6 +77,7 @@ h1{font-size:20px;line-height:1.15;margin:0}
     <button class="btn" id="zi" aria-label="확대">＋</button>
     <label class="yr">연도 <input id="yin" type="number" value="-108" step="1" title="기원전은 음수(예: -108)"></label>
     <button class="btn" id="reset" title="패널 배치를 처음 상태로">배치 초기화</button>
+    <button class="btn" id="mFlt" aria-haspopup="dialog">필터</button>
     <label class="yr"><span aria-hidden="true">🌐</span> <select id="lang" aria-label="언어"></select></label>
   </div>
 </header>
@@ -119,8 +127,13 @@ body.dnd .drops{display:block}
   </div>
   <div class="split" data-s="R" title="폭 조절"></div>
   <aside class="dock" id="dockR" data-side="R" aria-label="우측 도킹"></aside>
+  <div class="mbody" id="mBody"></div>
 </main>
 <div class="floats" id="dockF" aria-label="분리된 창"></div>
+<div class="mnav" id="mnav">
+  <div class="myr"><button class="mstep" id="mPrev" aria-label="10년 전">‹</button><input type="range" id="mRng" min="-3200" max="2025" step="1" value="-108" aria-label="연도"><button class="mstep" id="mNext" aria-label="10년 뒤">›</button></div>
+  <nav class="mtabs" id="mtabs" aria-label="패널"></nav>
+</div>
 
 <style>
 .wrap{flex:1;min-height:0;position:relative;overflow:auto;cursor:crosshair;overscroll-behavior:contain}
@@ -357,10 +370,74 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit;border-
  .ph{cursor:default}
 }
 </style>
+<style>
+.mbody,.mnav,#mFlt,.mfb,.det .mob{display:none}
+@media(max-width:700px){
+ body{height:100vh;height:100dvh;overflow:hidden}
+ .top{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px 6px}
+ .top>*{flex:none}
+ h1{font-size:17px}.h1s,.sub{display:none}
+ .srch{width:100%}.srch input{width:100%}
+ .ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ctl::-webkit-scrollbar{display:none}
+ .ctl>*{flex:none}.yr{white-space:nowrap}
+ .ctl .btn{min-height:34px;padding:3px 10px;font-size:13.5px}
+ .det .dsk{display:none}.det .mob{display:inline}
+ #reset{display:none}#mFlt{display:inline-flex;align-items:center}
+ #mFlt.act{border-color:var(--acc);color:var(--acc)}
+ .yr input{width:76px}
+ .top~.chips{display:none}
+ .app{flex:1;min-height:0;flex-direction:column}
+ .center{display:contents}
+ .wrap{flex:none;height:38dvh;order:-1;border-bottom:1px solid var(--line);transition:height .2s}
+ body.m-map .wrap{height:22dvh}
+ .mbody .mnote{font-size:10.5px}
+ #dockL,#dockR,#dockB,.split,.drops,.floats{display:none!important}
+ .mbody{display:flex;flex:1;min-height:0;flex-direction:column}
+ .mbody .pnl{display:none;flex:1 1 auto;min-height:0;height:auto;border:0}
+ .mbody .pnl.m-on{display:flex}
+ .mbody .pnl .pb{display:flex}
+ .mbody .pnl .pb.sc{display:block}
+ .mbody .pbtns{display:none}
+ .mbody .ph{cursor:default;min-height:40px;padding:4px 8px 4px 12px}
+ .mbody .ph h2{flex:none}.mbody .ph .st{flex:1 1 0;min-width:0}
+ .mbody .box{max-height:none}
+ .mbody .mwrap{min-height:0}
+ .mbody .bar2,.mbody .lnote,.mbody .mtogs{display:none}
+ .mfb{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:32px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font-size:13px;cursor:pointer}
+ .mfb .bd{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+ .mfb.act{border-color:var(--acc);color:var(--acc)}.mfb.act .bd{display:inline-block}
+ .mnav{display:block;border-top:1px solid var(--line);background:var(--soft);padding-bottom:env(safe-area-inset-bottom)}
+ .myr{display:flex;align-items:center;gap:6px;padding:6px 10px 2px}
+ .myr input{flex:1;accent-color:var(--acc);height:28px}
+ .mstep{width:40px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:20px;line-height:1;color:var(--ink)}
+ .mtabs{display:flex;overflow-x:auto;scrollbar-width:none}
+ .mtabs button{flex:1 0 auto;min-width:52px;min-height:44px;border:0;background:none;font-size:13px;color:var(--mute);border-top:2px solid transparent;padding:0 8px}
+ .mtabs button.on{color:var(--acc);border-top-color:var(--acc);font-weight:700}
+ .msheet{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;justify-content:flex-end}
+ .msheet[hidden]{display:none}
+ .msh-bg{position:absolute;inset:0;background:rgba(0,0,0,.38)}
+ .msh-pan{position:relative;background:var(--bg);border-radius:14px 14px 0 0;max-height:78dvh;display:flex;flex-direction:column;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom);animation:mshUp .18s ease-out}
+ @keyframes mshUp{from{transform:translateY(40px);opacity:.4}}
+ .msh-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+ .msh-hd::before{content:"";position:absolute;left:50%;top:5px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+ .msh-hd b{flex:1;font-size:15px}
+ .msh-hd button{min-height:36px;padding:4px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600}
+ .msh-bd{overflow:auto;padding:4px 0 12px}
+ .msh-bd .bar2{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:12px 14px;border:0}
+ .msh-bd .chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border:0}
+ .msh-bd .seg{gap:8px}
+ .msh-bd .seg::before{content:attr(aria-label);display:block;width:100%;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:-2px}
+ .msh-bd .seg .btn,.msh-bd .tchip,.msh-bd .allbox,.msh-bd .chip{min-height:38px;font-size:14px;padding:4px 13px}
+ .msh-bd .lnote{margin:0 14px}
+ .msh-bd .chips .info{display:none}
+ .msh-bd .curbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+ .msh-bd .mtogs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
+}
+</style>
 <template id="panels">
 <section class="pnl" id="p-now" data-t="그 시점의 국가">
   <div class="pb sc">
-    <p class="det" id="det">연표 위에 마우스를 올리면 그 해의 세계가 바뀝니다. 클릭하면 고정되고, 막대를 누르면 왕조 정보가 나옵니다.</p>
+    <p class="det" id="det"><span class="dsk">연표 위에 마우스를 올리면 그 해의 세계가 바뀝니다. 클릭하면 고정되고, 막대를 누르면 왕조 정보가 나옵니다.</span><span class="mob">연표를 누르면 그 해의 세계가 바뀌고, 막대를 누르면 왕조 정보가 나옵니다. 아래 슬라이더로 연도를 옮길 수 있습니다.</span></p>
     <div class="cards" id="cards"></div>
   </div>
 </section>
@@ -372,7 +449,7 @@ mark{background:color-mix(in srgb,#ffd400 55%,transparent);color:inherit;border-
 </section>
 <section class="pnl" id="p-map" data-t="세계 지도">
   <div class="pb mapb">
-    <div class="mbar"><span class="msel" id="msel"></span><span class="mctl"><button class="allbox" data-mtog="hist" role="checkbox" aria-checked="true" title="그 해의 국경으로 지도 표시 (기원전 3400년~2024년)"><span class="cbx"></span>시대 국경</button><button class="allbox" data-mtog="caps" role="checkbox" aria-checked="true" title="그 해 왕조의 수도 표시"><span class="cbx"></span>수도</button><button class="allbox" data-mtog="evs" role="checkbox" aria-checked="true" title="대형 이벤트·상세 연표 범위 안의 사건 위치"><span class="cbx"></span>사건</button><button class="allbox" data-mtog="auto" role="checkbox" aria-checked="true" title="선택하면 그 위치로 지도 이동"><span class="cbx"></span>자동 이동</button><button class="ib" id="mzi" aria-label="지도 확대">＋</button><button class="ib" id="mzo" aria-label="지도 축소">－</button><button class="ib" id="mzr" title="전체 보기" aria-label="전체 보기">⤢</button></span></div>
+    <div class="mbar"><span class="msel" id="msel"></span><span class="mctl"><span class="mtogs"><button class="allbox" data-mtog="hist" role="checkbox" aria-checked="true" title="그 해의 국경으로 지도 표시 (기원전 3400년~2024년)"><span class="cbx"></span>시대 국경</button><button class="allbox" data-mtog="caps" role="checkbox" aria-checked="true" title="그 해 왕조의 수도 표시"><span class="cbx"></span>수도</button><button class="allbox" data-mtog="evs" role="checkbox" aria-checked="true" title="대형 이벤트·상세 연표 범위 안의 사건 위치"><span class="cbx"></span>사건</button><button class="allbox" data-mtog="auto" role="checkbox" aria-checked="true" title="선택하면 그 위치로 지도 이동"><span class="cbx"></span>자동 이동</button></span><button class="ib" id="mzi" aria-label="지도 확대">＋</button><button class="ib" id="mzo" aria-label="지도 축소">－</button><button class="ib" id="mzr" title="전체 보기" aria-label="전체 보기">⤢</button></span></div>
     <div class="mwrap" id="mwrap"><svg id="msvg" role="img" aria-label="세계 지도"></svg><div class="mtip" id="mtip" hidden></div></div>
     <p class="mnote" id="mnote">색칠은 현재 국경 기준의 대략 범위, 좌표는 대략 위치입니다 · 휠 확대, 끌어서 이동</p>
   </div>
@@ -465,7 +542,7 @@ const SITE_URL='https://parallel-history.aindark0.workers.dev';
 <script>
 {
 // ───────── 기본 상수·상태 ─────────
-const L=118,MIN=-700000,LIN0=-3200,MAX=2030,PREW=420,PK=.25,PSPAN=LIN0-MIN;
+const L=innerWidth<=700?88:118,MIN=-700000,LIN0=-3200,MAX=2030,PREW=420,PK=.25,PSPAN=LIN0-MIN;
 const $=s=>document.querySelector(s);
 const wrap=$('#wrap'),grid=$('#grid'),yin=$('#yin');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -555,7 +632,7 @@ function render(){
   const preBg=`<div class="preb" style="width:${PREW}px"></div>`;
   let h=`<div class="row axis" style="--L:${L}px"><div class="lab">연도</div><div class="trk" style="width:${W}px">${preBg}<div class="prel" style="width:${PREW}px">선사 · 압축 눈금</div>${tk}</div></div>`;
   const dim=o=>curF!=='all'&&!curPass(curTag(o.key))?' nc':'';
-  const evs=stack(TOP.filter(e=>!hide.has(e.ln)).map(e=>({s:e.y,ln:e.ln,t:e.t,key:e.t})),it=>it.t.length*12.5+22,6);
+  const evs=stack(TOP.filter(e=>!hide.has(e.ln)).map(e=>({s:e.y,ln:e.ln,t:e.t,key:e.t})),it=>(LANG==='ko'?it.t.length*12.5:(LANG==='ja'||LANG==='zh')?trS(it.t).length*12.5:trS(it.t).length*7)+22,6);
   const er=Math.max(1,...evs.map(e=>e.r+1));
   h+=`<div class="row" style="--L:${L}px;--c:var(--acc)"><div class="lab">주요 사건</div><div class="trk" style="width:${W}px;height:${er*22+10}px">${preBg}${gl}${evs.map(e=>`<div class="ev${e.dot?' dot':''}${dim(e)}" style="left:${X(e.s)}px;top:${5+e.r*22}px;--c:${LC[e.ln]}" data-y="${e.s}" data-t="${esc(e.t)}" title="${esc(fy(e.s)+' · '+e.t)}">${e.dot?'':esc(e.t)}</div>`).join('')}</div></div>`;
   if(!hide.has('flow')){
@@ -590,7 +667,7 @@ function show(y){
     const rs=RUL.filter(r=>r.ln===l.id&&((r.s<=y&&y<r.e)||(r.s===r.e&&r.s===y)||(r.e>=2030&&y>=r.s)));
     return `<div class="card" style="--c:${l.c}"><h3>${esc(l.n)}</h3>${a.length?`<p>${a.map(i=>esc(i[0])+curBadge(curTag(keyD(l.id,i[0])),l.id,i[1],1)).join(' · ')}</p><small>${a.map(i=>fr(i[1],i[2])).join(' / ')}</small>`:'<p class="no">—</p>'}${rs.length?`<ul class="rul">${rs.map(r=>`<li data-ri="${r.i}" title="${esc((r.m||'')+(r.u?' 연대 불확실':''))}"><b>${esc(r.n)}</b><span>${esc(r.d)} ${esc(r.ti)} · ${fr(r.s,r.e)}${r.u?' (전승)':''}</span></li>`).join('')}</ul>`:''}</div>`}).join('');
 }
-function setPin(y){pinY=roundY(Math.max(MIN,Math.min(2025,y)));yin.value=pinY;placePin();show(pinY);renderEv(pinY)}
+function setPin(y){pinY=roundY(Math.max(MIN,Math.min(2025,y)));yin.value=pinY;placePin();show(pinY);renderEv(pinY);const mr=$('#mRng');if(mr&&document.activeElement!==mr)mr.value=Math.max(-3200,pinY)}
 const dist=(o,y)=>o.e!=null?(y>=o.y&&y<=o.e?0:Math.min(Math.abs(y-o.y),Math.abs(y-o.e))):Math.abs(o.y-y);
 function rowsHTML(arr,y,w,id){
   const rows=arr.filter(o=>(o.e!=null?(o.y<=y+w&&o.e>=y-w):(o.y>=y-w&&o.y<=y+w))&&!hide.has(o.ln)&&!tyOff.has(o.ty)&&curPass(curTag(o.t)));
@@ -783,10 +860,22 @@ if(LY&&SIDES.every(s=>Array.isArray(LY[s]))){for(const id of IDS)if(!SIDES.some(
 const okLY=o=>o&&SIDES.every(s=>Array.isArray(o[s]))&&IDS.every(id=>SIDES.reduce((n,s)=>n+o[s].filter(x=>x===id).length,0)===1);
 if(!okLY(LY))LY=clone(DEF);LY.col=LY.col||[];LY.fp=LY.fp||{};LY.last=LY.last||{};
 let zTop=50;
+// 모바일: 한 번에 패널 하나 + 하단 탭
+const MQ=matchMedia('(max-width:700px)');
+const MT=[['p-now','국가'],['p-ev','사건'],['p-map','지도'],['p-pp','인물'],['p-ls','야사'],['p-cn','교과'],['p-dt','상세']];
+let mTab='p-ev';try{mTab=localStorage.getItem('wtl-mtab')||mTab}catch(_){}
+$('#mtabs').innerHTML=MT.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+$('#mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mTab=b.dataset.t;try{localStorage.setItem('wtl-mtab',mTab)}catch(_){}applyLayout()});
+MQ.addEventListener('change',()=>applyLayout());
+{let raf=0;const r=$('#mRng');r.addEventListener('input',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{hitT=null;hitL=null;setPin(+r.value);center(pinY)})});
+ const step=d=>{const base=pinY<LIN0?1000:10;hitT=null;setPin(pinY+d*base);center(pinY)};$('#mPrev').addEventListener('click',()=>step(-1));$('#mNext').addEventListener('click',()=>step(1))}
 function sideOf(id){return SIDES.find(s=>LY[s].includes(id))}
 function saveLY(){try{localStorage.setItem('wtl-layout6',JSON.stringify(LY))}catch(_){}}
 function defPos(id){const k=IDS.indexOf(id);const w=Math.min(460,innerWidth-40),h=Math.min(520,innerHeight-160);return{x:Math.max(10,innerWidth-w-30-k*36),y:120+k*36,w,h}}
 function applyLayout(){
+  if(MQ.matches){$('#mBody').replaceChildren(...MT.map(t=>PN[t[0]]));for(const id of IDS){const p=PN[id];p.removeAttribute('style');p.classList.remove('col','fl');p.classList.toggle('m-on',id===mTab);p.querySelector('.ph').draggable=false}document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===mTab));document.body.classList.toggle('m-map',mTab==='p-map');return}
+  document.body.classList.remove('m-map');
+  IDS.forEach(id=>PN[id].classList.remove('m-on'));
   for(const s of ['L','R','B']){const d=$('#dock'+s),on=LY[s].length>0;d.replaceChildren(...LY[s].map(id=>PN[id]));d.hidden=!on;const ac=on&&LY[s].every(id=>LY.col.includes(id));d.classList.toggle('allcol',ac);const sp=document.querySelector(`.split[data-s=${s}]`);if(sp)sp.hidden=!on||ac}
   $('#dockF').replaceChildren(...LY.F.map(id=>PN[id]));
   app.style.setProperty('--wL',LY.wL+'px');app.style.setProperty('--wR',LY.wR+'px');app.style.setProperty('--hB',LY.hB+'px');
@@ -1062,10 +1151,55 @@ mwrap.addEventListener('pointerup',e=>{const d=mdrag;mdrag=null;if(!d||d.moved){
   else if(cp){const [ln,n]=cp.dataset.dyn.split('|');const it=LANES.find(l=>l.id===ln).it.find(a=>a[0]===n);mapSel({type:'dyn',ln,name:n,t:LN[ln]+' · '+n,y:it[1]});$('#det').innerHTML=`<strong>${esc(LN[ln])} · ${esc(n)}</strong> — ${fr(it[1],it[2])}`}});
 const mzoom=f=>{const W=mwrap.clientWidth/2,H=mwrap.clientHeight/2,k=Math.max(1,Math.min(24,mT.k*f));tweenTo(k,W-(W-mT.x)*(k/mT.k),H-(H-mT.y)*(k/mT.k))};
 $('#mzi').addEventListener('click',()=>mzoom(1.6));$('#mzo').addEventListener('click',()=>mzoom(1/1.6));$('#mzr').addEventListener('click',()=>tweenTo(1,0,0));
-$('#p-map').addEventListener('click',e=>{const b=e.target.closest('[data-mtog]');if(!b)return;const k=b.dataset.mtog;mopt[k]=!mopt[k];b.setAttribute('aria-checked',mopt[k]);mKey='';updateMap(mY??pinY);if(k==='auto'&&mopt.auto&&MSEL&&MSEL.loc)focusLoc(MSEL.loc)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mtog]');if(!b)return;const k=b.dataset.mtog;mopt[k]=!mopt[k];b.setAttribute('aria-checked',mopt[k]);mKey='';updateMap(mY??pinY);if(k==='auto'&&mopt.auto&&MSEL&&MSEL.loc)focusLoc(MSEL.loc)});
 
 boot().then(initMap);
 }
+</script>
+<div class="msheet" id="msheet" hidden><div class="msh-bg" data-close></div><div class="msh-pan" role="dialog" aria-modal="true" aria-labelledby="mshT"><div class="msh-hd"><b id="mshT"></b><button data-close>완료</button></div><div class="msh-bd" id="mshB"></div></div></div>
+<script>
+// ───────── 모바일: 패널 제목줄의 「필터」 버튼 → 아래에서 올라오는 필터 창 ─────────
+{
+const MQ=matchMedia('(max-width:700px)'),sh=document.getElementById('msheet'),shB=document.getElementById('mshB'),shT=document.getElementById('mshT');
+const tr=t=>window.trS?trS(t):t;
+let open=null;
+const txt=e=>(e.textContent||'').trim();
+function summary(bar){const out=[];let n=0;
+  bar.querySelectorAll('.seg').forEach(sg=>{
+    const cs=[...sg.querySelectorAll('[aria-pressed]')],on=sg.querySelector('.btn.on');
+    if(!cs.length){if(on)out.push(txt(on));return}
+    const k=cs.filter(c=>c.getAttribute('aria-pressed')!=='false').length,lab=sg.getAttribute('aria-label')||'';
+    if(k<cs.length){n++;out.push(lab+' '+k+'/'+cs.length)}});
+  return [out.join(' · '),n]}
+const rows=[];
+document.querySelectorAll('.pnl').forEach(pnl=>{
+  const els=[...pnl.querySelectorAll('.bar2,.lnote,.mtogs')];if(!els.length)return;
+  const b=document.createElement('button');b.className='mfb';b.type='button';b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML='<span aria-hidden="true">⚙</span><span>필터</span><span class="bd"></span>';
+  const ph=pnl.querySelector('.ph');ph.insertBefore(b,ph.querySelector('.pbtns'));
+  const r={b,els,pnl};rows.push(r);
+  b.addEventListener('click',e=>{e.stopPropagation();openSheet(tr(pnl.dataset.t||''),els,r)});
+  els.forEach(el=>new MutationObserver(()=>upd(r)).observe(el,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed','aria-checked'],childList:true}));
+  upd(r)});
+function upd(r){let n=0;const t=[];
+  r.els.forEach(el=>{if(el.classList.contains('bar2')){const [h,k]=summary(el);n+=k;if(h)t.push(h)}
+    if(el.classList.contains('mtogs'))n+=el.querySelectorAll('[aria-checked="false"]').length});
+  r.b.classList.toggle('act',n>0);r.b.querySelector('.bd').textContent=n||'';r.b.title=t.join(' · ')}
+const chips=document.getElementById('chips'),fb=document.getElementById('mFlt');
+function updF(){fb.classList.toggle('act',!!chips.querySelector('.chip.off'))}
+new MutationObserver(updF).observe(chips,{subtree:true,attributes:true,attributeFilter:['class']});
+fb.addEventListener('click',()=>openSheet(tr('필터'),[chips],null));
+function openSheet(title,els,r){closeSheet();open={els:els.map(e=>[e,e.parentNode,e.nextSibling]),r};shT.textContent=title;shB.replaceChildren(...els);sh.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=sh.querySelector('.msh-hd button');f&&f.focus({preventScroll:true})},50)}
+function closeSheet(){if(!open)return;for(const [e,p,n] of open.els)p.insertBefore(e,n&&n.parentNode===p?n:null);if(open.r)upd(open.r);open=null;sh.hidden=true;document.body.style.overflow='';updF()}
+sh.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeSheet()});
+MQ.addEventListener('change',()=>{if(!MQ.matches)closeSheet()});
+[800,2500,5000].forEach(t=>setTimeout(()=>{rows.forEach(upd);updF()},t));
+}
+</script>
+<script>
+// 홈 화면 앱(PWA): 웹 주소(https)에서만 오프라인 캐시 등록
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 </script>
 </body>
 </html>

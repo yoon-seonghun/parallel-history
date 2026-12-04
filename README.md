@@ -4,7 +4,7 @@
 
 **웹에서 보기: https://parallel-history.aindark0.workers.dev**
 
-> *Parallel History* — an interactive comparative world-history timeline (Korean first; English, Japanese, Chinese and French in progress).
+> *Parallel History* — an interactive comparative world-history timeline (Korean, English, Japanese, Chinese and French).
 
 ## 주요 기능
 
@@ -17,7 +17,8 @@
 - **세계 지도** — 기원전 3400년~2024년 시대별 국경, 선택 항목의 위치와 영역 강조.
 - **통합 검색** — 왕조·군주·인물·사건·야사·연도를 한 번에.
 - **도킹 패널** — 좌·우·하단 배치, 떠 있는 창, 접기.
-- **다국어** — 한국어·English·日本語·中文(简体)·Français. 화면·지역·왕조·단원 이름부터 번역했고, 사건·인물·야사·교과 노트 본문은 차례로 번역 중입니다 (`?lang=en` 처럼 주소로도 선택).
+- **다국어** — 한국어·English·日本語·中文(简体)·Français. 화면부터 사건·군주·인물·야사·교과 노트·지명까지 모두 번역 (`?lang=en` 처럼 주소로도 선택). 한국어 원문이 기준입니다.
+- **모바일** — 휴대폰에서는 연표 + 패널 하나 + 하단 탭·연도 슬라이더로 바뀌고, 필터는 패널 제목줄의 「필터」 버튼으로 엽니다. 홈 화면에 추가하면 앱처럼 열리고 한 번 본 데이터는 인터넷 없이도 볼 수 있습니다(PWA).
 
 ## 실행
 

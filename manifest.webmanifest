@@ -1,0 +1,17 @@
+{
+  "name": "나란히 흐르는 역사 — 온 누리 옛이야기",
+  "short_name": "나란히 역사",
+  "description": "구석기부터 현대까지 11개 지역 비교 연표 · 한·일·중·미 교과 표시 · 야사",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#c92a2a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
