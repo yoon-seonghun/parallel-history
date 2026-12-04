@@ -513,7 +513,7 @@ function prepNotes(){if(!NOTES)return;const kr=CURD.KR;
   for(const [k,code] of Object.entries(T)){const o=itemInfo(k);if(!o)continue;for(const lv of code){const u=unitOf(lv,o.ln,o.y);if(u)u.items.push(o)}}
   for(const u of NOTES.units)u.items.sort((a,b)=>a.y-b.y)}
 function cnSel(s){if(!NOTES)return;let k=null;
-  if(s.type==='ev')k=s.t;else if(s.type==='dyn')k=keyD(s.ln,s.name);else if(s.type==='ruler')k=keyD(s.r.ln,s.r.d);
+  if(s.type==='ev')k=s.t;else if(s.type==='dyn')k=keyD(s.ln,s.name);else if(s.type==='ruler')k=keyD(s.r.ln,s.r.kd||s.r.d);
   CNS=k?{k,src:s}:null;cnKey='';drawCN(pinY)}
 function cnItemHTML(k){const n=NOTES.items[k];const o=itemInfo(k);if(!n||!o)return '';
   const code=(CURD.KR&&CURD.KR.T[k])||'';
@@ -604,17 +604,22 @@ function loreHTML(y,w){
   if(!anyLane())return `<li class="empty">선택된 지역이 없습니다.${EMPTY_ACT}</li>`;
   const rows=LORE.filter(o=>o.y>=y-w&&o.y<=y+w&&!hide.has(o.ln)&&!lColOff.has(o.col)&&!lKindOff.has(o.kind));
   let nd=Infinity;rows.forEach(o=>nd=Math.min(nd,Math.abs(o.y-y)));
-  $('#lsS').textContent=`${fy(y)} ±${w.toLocaleString('ko-KR')}년 · ${rows.length}건`;
+  {const pt=PT[LANG];$('#lsS').textContent=pt?pt.cnt(fy(y),w.toLocaleString(pt.loc),rows.length):`${fy(y)} ±${w.toLocaleString('ko-KR')}년 · ${rows.length}건`}
   return rows.length?rows.map(o=>{const dd=o.y-y;return `<li class="it lo${Math.abs(dd)===nd?' near':''}${hitL===o.t?' hit':''}" data-y="${o.y}" data-lt="${esc(o.t)}" tabindex="0"><div class="y">${esc(fy(o.y))}<small>${dd===0?'기준 연도':(dd>0?dd.toLocaleString('ko-KR')+'년 뒤':(-dd).toLocaleString('ko-KR')+'년 전')}</small></div><div><div class="tags"><span class="tag r" style="--t:${LC[o.ln]}">${esc(LN[o.ln])}</span><span class="tag lk k-${o.kind}">${esc(LKN[o.kind])}</span><span class="lcb">${esc(LCN[o.col])}</span><span class="rel" data-r="${esc(o.rel)}" title="${esc(LREL[o.rel]||'')}">${esc(o.rel)}</span></div><h4>${esc(o.t)}</h4><p>${esc(o.d)}</p><p class="src">출전 · ${esc(o.src)}</p></div></li>`}).join('')
    :`<li class="empty">이 범위에 야사가 없습니다.${w<WS[WS.length-1]?'<button class="btn" data-wider="3">범위 넓히기</button>':''}</li>`;
 }
+const PT={en:{loc:'en-US',lived:(y,n)=>`${n} people alive in ${y}`,livedW:(y,w,n)=>`${n} people alive within ±${w} years of ${y}`,age:(a,u)=>`${u?'c. ':''}age ${a}`,born:n=>`born in ${n} yrs`,died:n=>`died ${n} yrs ago`,res:n=>`${n} results`,resIn:(n,c,m)=>`${n} results, ${m} in ${c}`,cnt:(y,w,n)=>`${y} ±${w} yrs · ${n}`},
+ ja:{loc:'ja-JP',lived:(y,n)=>`${y}に生きた人物 ${n}人`,livedW:(y,w,n)=>`${y} ±${w}年以内に生きた人物 ${n}人`,age:(a,u)=>`${u?'約':''}${a}歳`,born:n=>`${n}年後に誕生`,died:n=>`${n}年前に死去`,res:n=>`検索結果 ${n}件`,resIn:(n,c,m)=>`検索結果 ${n}件中 ${c} ${m}件`,cnt:(y,w,n)=>`${y} ±${w}年 · ${n}件`},
+ zh:{loc:'zh-CN',lived:(y,n)=>`${y}在世人物 ${n}人`,livedW:(y,w,n)=>`${y} ±${w}年内在世人物 ${n}人`,age:(a,u)=>`${u?'约':''}${a}岁`,born:n=>`${n}年后出生`,died:n=>`${n}年前去世`,res:n=>`搜索结果 ${n}条`,resIn:(n,c,m)=>`搜索结果 ${n}条，其中${c} ${m}条`,cnt:(y,w,n)=>`${y} ±${w}年 · ${n}条`},
+ fr:{loc:'fr-FR',lived:(y,n)=>`${n} personnes en vie en ${y}`,livedW:(y,w,n)=>`${n} personnes en vie à ±${w} ans de ${y}`,age:(a,u)=>`${u?'env. ':''}${a} ans`,born:n=>`naît dans ${n} ans`,died:n=>`mort il y a ${n} ans`,res:n=>`${n} résultats`,resIn:(n,c,m)=>`${n} résultats, dont ${m} dans ${c}`,cnt:(y,w,n)=>`${y} ±${w} ans · ${n}`}};
 function peopleHTML(y){
   if(!anyLane())return `<li class="empty">선택된 지역이 없습니다.${EMPTY_ACT}</li>`;
   const ord=Object.fromEntries(LANES.map((l,i)=>[l.id,i])),w=effW(winP,y);
   const rows=PEO.filter(p=>p.b<=y+w&&p.d>=y-w&&!hide.has(p.ln)&&!pfOff.has(p.f)).sort((a,b)=>ord[a.ln]-ord[b.ln]||a.b-b.b);
-  $('#ppS').textContent=winP?`${fy(y)} ±${w.toLocaleString('ko-KR')}년 안에 살았던 인물 ${rows.length}명`:`${fy(y)}에 살았던 인물 ${rows.length}명`;
+  const pt=PT[LANG],nf=v=>v.toLocaleString(pt?pt.loc:'ko-KR');
+  $('#ppS').textContent=pt?(winP?pt.livedW(fy(y),nf(w),rows.length):pt.lived(fy(y),rows.length)):winP?`${fy(y)} ±${nf(w)}년 안에 살았던 인물 ${rows.length}명`:`${fy(y)}에 살았던 인물 ${rows.length}명`;
   if(!rows.length)return `<li class="empty">이 범위에 살았던 인물이 데이터에 없습니다.${winP<300?'<button class="btn" data-widerp>범위 넓히기</button>':''}</li>`;
-  return rows.map(p=>{const alive=p.b<=y&&y<=p.d;const st=alive?`${p.u?'약 ':''}${y-p.b}세`:(y<p.b?`${(p.b-y).toLocaleString('ko-KR')}년 뒤 출생`:`${(y-p.d).toLocaleString('ko-KR')}년 전 사망`);
+  return rows.map(p=>{const alive=p.b<=y&&y<=p.d;const st=pt?(alive?pt.age(y-p.b,p.u):y<p.b?pt.born(nf(p.b-y)):pt.died(nf(y-p.d))):alive?`${p.u?'약 ':''}${y-p.b}세`:(y<p.b?`${nf(p.b-y)}년 뒤 출생`:`${nf(y-p.d)}년 전 사망`);
     return `<li class="it pp${hitP===p.n?' hit':''}${alive?'':' off'}" data-pn="${esc(p.n)}" data-y="${p.b}" tabindex="0"><div class="y">${st}<small>${esc(ys(p.b))}~${p.alive?'':esc(ys(p.d))}</small></div><div><div class="tags"><span class="tag r" style="--t:${LC[p.ln]}">${esc(LN[p.ln])}</span><span class="tag" style="--t:${PF[p.f]||'#868e96'}">${esc(p.f)}</span></div><h4>${esc(p.n)}</h4><p>${esc(p.a)}</p></div></li>`}).join('');
 }
 function renderEv(y){
@@ -657,6 +662,7 @@ async function boot(){
     const [lanes,events,ci]=await Promise.all([loadData('data/lanes.js','lanes'),loadData('data/events.js','events'),loadData('data/curricula/index.js','curricula')]);
     LANES=lanes;EVENTS=events;CURS=ci.curricula;
     try{RUL=(await loadData('data/rulers.js','rulers')).map((r,i)=>({...r,i}));PEO=await loadData('data/people.js','people')}catch(e){console.warn('군주·인물 데이터 없음',e)}
+    if(LANG!=='ko'&&RUL.length){try{const RP=await loadData('data/i18n/rp.'+LANG+'.js','i18nrp:'+LANG);addI18(RP.k);const tk=x=>x&&(RP.k[x]||trS(x));RUL.forEach((r,i)=>{r.kn=r.n;r.kd=r.d;r.kti=r.ti;r.n=RP.rn[i]||r.n;r.d=tk(r.d);r.ti=tk(r.ti);if(r.m)r.m=tk(r.m)});PEO.forEach((p,i)=>{p.kn=p.n;p.ka=p.a;p.n=RP.pn[i]||p.n;p.a=RP.pa[i]||p.a})}catch(e){console.warn('군주·인물 번역 없음',e)}}
     try{const li=await loadData('data/lore/index.js','lore');LKINDS=li.kinds;LREL=li.rels;LCOLS=li.collections;
       const cs=await Promise.all(LCOLS.map(c=>loadData('data/lore/'+c.file,'lore:'+c.id)));
       LORE=cs.flatMap(c=>c.items.map(o=>({...o,col:c.id}))).sort((a,b)=>a.y-b.y);
@@ -847,10 +853,10 @@ function buildIdx(){
     ...MAJ.map(o=>({k:'대형',y:o.y,ln:o.ln,ty:o.ty,t:o.t,d:o.d||'',key:o.t})),
     ...PER.map(o=>({k:'흐름',y:o.y,e:o.e,ln:o.ln,ty:o.ty,t:o.t,d:o.d||'',key:o.t})),
     ...DET.map(o=>({k:'상세',y:o.y,ln:o.ln,ty:o.ty,t:o.t,d:o.d||'',key:o.t})),
-    ...RUL.map(r=>({k:'군주',y:r.s,e:r.e,ln:r.ln,t:r.n,d:`${r.d} ${r.ti}${r.u?' (연대 불확실)':''}${r.m?' · '+r.m:''}`,key:'R:'+r.i,ri:r.i})),
-    ...PEO.map(p=>({k:'인물',y:p.b,e:p.d,ln:p.ln,t:p.n,d:p.f+' · '+p.a,key:'P:'+p.n,pf:p.f})),
+    ...RUL.map(r=>({k:'군주',y:r.s,e:r.e,ln:r.ln,t:r.n,ko:r.kn,d:`${r.d} ${r.ti}${r.u?' (연대 불확실)':''}${r.m?' · '+r.m:''}`,key:'R:'+r.i,ri:r.i})),
+    ...PEO.map(p=>({k:'인물',y:p.b,e:p.d,ln:p.ln,t:p.n,ko:p.kn,d:p.f+' · '+p.a+(p.ka?' '+p.ka:''),key:'P:'+(p.kn||p.n),pf:p.f})),
     ...LORE.map(o=>({k:'야사',y:o.y,ln:o.ln,t:o.t,d:o.d+' 출전 '+o.src,key:'L:'+o.t,kind:o.kind,col:o.col,rel:o.rel}))
-  ].map(o=>{const tag=curTag(o.key);return{...o,tag,nt:norm(LANG==='ko'?o.t:o.t+' '+trS(o.t)),nd:norm(o.d+' '+LN[o.ln]+' '+(o.ty||'')+' '+(o.kind?LKN[o.kind]+' '+LCN[o.col]+' 야사 '+o.rel:'')+' '+KN[o.k]+' '+fy(o.y)+(tag?' 교과 '+Object.entries(tag).map(([id,c])=>CURD[id].name+' '+CURD[id].short+' '+[...c].map(l=>LV[l]).join(' ')).join(' '):''))}});
+  ].map(o=>{const tag=curTag(o.key);return{...o,tag,nt:norm(LANG==='ko'?o.t:o.t+' '+(o.ko||trS(o.t))),nd:norm(o.d+' '+LN[o.ln]+' '+(o.ty||'')+' '+(o.kind?LKN[o.kind]+' '+LCN[o.col]+' 야사 '+o.rel:'')+' '+KN[o.k]+' '+fy(o.y)+(tag?' 교과 '+Object.entries(tag).map(([id,c])=>CURD[id].name+' '+CURD[id].short+' '+[...c].map(l=>LV[l]).join(' ')).join(' '):''))}});
 }
 const qIn=$('#q'),res=$('#res');let hits=[],hi=0,allHits=[],sYear=null,scat='all',scur=false,slimit=60;
 function parseYear(q){q=q.trim();let m=q.match(/^약?\s*(\d+(?:\.\d+)?)\s*만\s*년\s*전?$/);if(m){const y=-Math.round(+m[1]*10000);return y>=MIN?y:null}
@@ -878,7 +884,7 @@ function drawRes(q){
   const more=list.length-Math.min(list.length,slimit);
   const nCur=allHits.filter(o=>o.tag).length;
   const chips=`<div class="rcat"><button class="rc${scat==='all'?' on':''}" data-sc="all">전체 <em>${base.length}</em></button>${SCATS.filter(k=>cnt[k]).map(k=>`<button class="rc${scat===k?' on':''}" data-sc="${k}">${esc(KN[k])} <em>${cnt[k]}</em></button>`).join('')}${ACT.length?`<button class="allbox rcur" data-scur role="checkbox" aria-checked="${scur}" title="교과 표시가 있는 항목만"><span class="cbx"></span>교과만 <em>${nCur}</em></button>`:''}</div>`;
-  res.innerHTML=`<div class="rh"><span>${allHits.length||sYear?`검색 결과 ${(base.length).toLocaleString('ko-KR')}건${scat!=='all'?` 중 ${esc(KN[scat])} ${list.length}건`:''}`:'검색 결과가 없습니다'}</span><small>↑↓ 선택 · Enter 이동 · Esc 닫기</small></div>${allHits.length?chips:''}`+hits.map((o,i)=>`<button class="ri${i===hi?' on':''}" data-i="${i}" role="option" aria-selected="${i===hi}"><span class="ry">${esc(o.e!=null?fr(o.y,o.e):fy(o.y))}</span><span class="rt"><span class="tags">${o.ln?`<span class="tag r" style="--t:${LC[o.ln]}">${esc(LN[o.ln])}</span>`:''}<span class="tag k">${esc(KN[o.k])}</span>${o.ty?`<span class="tag" style="--t:${TY[o.ty]}">${esc(o.ty)}</span>`:''}${o.pf?`<span class="tag" style="--t:${PF[o.pf]||'#868e96'}">${esc(o.pf)}</span>`:''}${o.kind?`<span class="tag lk k-${o.kind}">${esc(LKN[o.kind])}</span><span class="rel" data-r="${esc(o.rel)}">${esc(o.rel)}</span>`:''}${curBadge(o.tag,o.ln,o.y)}</span><b>${mark(o.t,q)}</b>${o.d?`<small>${mark(o.d,q)}</small>`:''}</span></button>`).join('')+(more>0?`<button class="rmore" data-more>더 보기 · 남은 ${more.toLocaleString('ko-KR')}건</button>`:'');
+  res.innerHTML=`<div class="rh"><span>${allHits.length||sYear?(PT[LANG]?(scat!=='all'?PT[LANG].resIn(base.length.toLocaleString(PT[LANG].loc),esc(trS(KN[scat])),list.length):PT[LANG].res(base.length.toLocaleString(PT[LANG].loc))):`검색 결과 ${(base.length).toLocaleString('ko-KR')}건${scat!=='all'?` 중 ${esc(KN[scat])} ${list.length}건`:''}`):'검색 결과가 없습니다'}</span><small>↑↓ 선택 · Enter 이동 · Esc 닫기</small></div>${allHits.length?chips:''}`+hits.map((o,i)=>`<button class="ri${i===hi?' on':''}" data-i="${i}" role="option" aria-selected="${i===hi}"><span class="ry">${esc(o.e!=null?fr(o.y,o.e):fy(o.y))}</span><span class="rt"><span class="tags">${o.ln?`<span class="tag r" style="--t:${LC[o.ln]}">${esc(LN[o.ln])}</span>`:''}<span class="tag k">${esc(KN[o.k])}</span>${o.ty?`<span class="tag" style="--t:${TY[o.ty]}">${esc(o.ty)}</span>`:''}${o.pf?`<span class="tag" style="--t:${PF[o.pf]||'#868e96'}">${esc(o.pf)}</span>`:''}${o.kind?`<span class="tag lk k-${o.kind}">${esc(LKN[o.kind])}</span><span class="rel" data-r="${esc(o.rel)}">${esc(o.rel)}</span>`:''}${curBadge(o.tag,o.ln,o.y)}</span><b>${mark(o.t,q)}</b>${o.d?`<small>${mark(o.d,q)}</small>`:''}</span></button>`).join('')+(more>0?`<button class="rmore" data-more>더 보기 · 남은 ${more.toLocaleString('ko-KR')}건</button>`:'');
 }
 function unhide(o){
   if(o.ln&&hide.has(o.ln)){hide.delete(o.ln);const c=document.querySelector(`.chip[data-l="${o.ln}"]`);if(c){c.classList.remove('off');c.setAttribute('aria-pressed','true')}}
@@ -959,7 +965,7 @@ const histOn=y=>!!(BRD&&mopt.hist&&y>=BRD.lo&&y<=BRD.hi);
 // 선택 항목 → 강조할 정치체 이름들
 function selDyn(s,y){if(!s)return null;
   if(s.type==='dyn')return s.ln+':'+s.name;
-  if(s.type==='ruler')return s.r.ln+':'+s.r.d;
+  if(s.type==='ruler')return s.r.ln+':'+(s.r.kd||s.r.d);
   const ln=s.ln;const l=LANES.find(x=>x.id===ln);if(!l)return null;
   const a=l.it.filter(i=>i[1]<=y&&y<i[2]&&BRD.D[ln+':'+i[0]]);return a.length?ln+':'+a[a.length-1][0]:null}
 function drawHist(y){
@@ -1002,8 +1008,8 @@ function laneCapAt(ln,y){const l=LANES.find(x=>x.id===ln);if(l){const a=l.it.fil
   const c=GEOD.centers[ln]||[0,0];return{lat:c[0],lon:c[1],place:(LN[ln]||'')+' 일대',exact:false}}
 function locate(s){
   if(s.type==='dyn'){const c=GEOD.caps[s.ln+':'+s.name];return c?{lat:c[0],lon:c[1],place:c[2]+' (수도)',exact:true}:laneCapAt(s.ln,s.y)}
-  if(s.type==='ruler'){const r=s.r;const c=GEOD.rcaps[r.ln+':'+r.d+':'+r.ti]||GEOD.caps[r.ln+':'+r.d]||GEOD.rcaps[r.ln+':'+r.d];return c?{lat:c[0],lon:c[1],place:`${c[2]} (${r.d} 수도)`,exact:true}:laneCapAt(r.ln,r.s)}
-  if(s.type==='person'){const p=s.p;return placeIn(p.a,p.ln)||dynIn(p.a,p.ln)||laneCapAt(p.ln,Math.round((p.b+Math.min(p.d,2025))/2))}
+  if(s.type==='ruler'){const r=s.r;const c=GEOD.rcaps[r.ln+':'+(r.kd||r.d)+':'+(r.kti||r.ti)]||GEOD.caps[r.ln+':'+(r.kd||r.d)]||GEOD.rcaps[r.ln+':'+(r.kd||r.d)];return c?{lat:c[0],lon:c[1],place:`${c[2]} (${r.d} 수도)`,exact:true}:laneCapAt(r.ln,r.s)}
+  if(s.type==='person'){const p=s.p;return placeIn(p.ka||p.a,p.ln)||dynIn(p.ka||p.a,p.ln)||laneCapAt(p.ln,Math.round((p.b+Math.min(p.d,2025))/2))}
   const txt=s.t+' '+(s.d||'');return placeIn(txt,s.ln)||dynIn(txt,s.ln)||laneCapAt(s.ln,s.y)}
 const KIND={dyn:'왕조·국가',ruler:'군주',person:'인물',ev:'사건',lore:'야사'};
 function mapSel(s){MSEL=s;if(typeof cnSel==='function')cnSel(s);if(!mReady)return;s.loc=locate(s);if(mopt.auto)focusLoc(s.loc);mKey='';updateMap(pinY)}
